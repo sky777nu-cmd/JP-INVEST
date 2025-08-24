@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>一棟収益物件｜簡易融資診断 | JAPAN INVEST</title>
+  <style>
+    body { font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans JP",sans-serif;
+           margin:0; padding:0; background:#f7f7f9; color:#111; }
+    header { background:#0a66ff; color:#fff; padding:16px; text-align:center; }
+    header h1 { margin:0; font-size:1.4rem; }
+    header .tagline { font-size:0.9rem; opacity:0.9; margin-top:4px; }
+    main { padding:20px; }
+    h2 { font-size:1.1rem; margin:14px 0 8px; }
+    label { display:block; margin-top:12px; font-size:.95rem; }
+    input[type="number"] {
+      width:100%; padding:10px; font-size:16px;
+      border:1px solid #ccc; border-radius:6px; margin-top:4px;
+    }
+    .btn { margin-top:16px; display:block; width:100%; background:#0a66ff; color:#fff;
+           text-align:center; padding:12px; border-radius:6px; font-weight:bold; font-size:16px; }
+    .card { background:#fff; border:1px solid #ddd; border-radius:6px; padding:14px; margin-top:18px; }
+    .kv { display:flex; justify-content:space-between; margin:6px 0; }
+    .kv .k { color:#555; }
+    .kv .v { font-weight:bold; }
+    footer { margin-top:20px; text-align:center; color:#777; font-size:12px; padding:10px; }
+    ul { margin:6px 0 0 18px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>JAPAN INVEST</h1>
+    <div class="tagline">一棟収益物件向け｜簡易 融資診断ツール</div>
+  </header>
+  <main>
+    <small>※すべて「万円」で入力してください</small>
+
+    <div class="card">
+      <h2>入力フォーム</h2>
+      <label>年収（万円）<input type="number" id="income" placeholder="例：3000"></label>
+      <label>現預金額（万円）<input type="number" id="cash" placeholder="例：3000"></label>
+      <label>株式の所有金額（万円）<input type="number" id="stocks" placeholder="例：2000"></label>
+      <label>所有不動産の残債額（万円）<input type="number" id="debt" placeholder="例：5000"></label>
+      <button class="btn" onclick="diagnose()">診断する</button>
+    </div>
+
+    <div class="card" id="result" style="display:none">
+      <h2>診断結果</h2>
+      <div class="kv"><div class="k">判定パターン</div><div class="v" id="pattern"></div></div>
+      <div class="kv"><div class="k">想定融資額</div><div class="v" id="ltv"></div></div>
+      <div class="kv"><div class="k">想定金利</div><div class="v" id="rate"></div></div>
+      <div class="kv"><div class="k">借入期間</div><div class="v" id="term"></div></div>
+      <div class="kv"><div class="k">総資産額</div><div class="v" id="assets"></div></div>
+      <div>
+        <div class="k" style="color:#555">おすすめ金融機関（カテゴリ/候補）</div>
+        <ul id="banks"></ul>
+      </div>
+    </div>
+  </main>
+
+  <footer>© 2025 JAPAN INVEST</footer>
+
+<script>
+function diagnose(){
+  const income = Number(document.getElementById("income").value||0);
+  const cash   = Number(document.getElementById("cash").value||0);
+  const stocks = Number(document.getElementById("stocks").value||0);
+  const debt   = Number(document.getElementById("debt").value||0);
+
+  const assets = cash + stocks - debt;  // 総資産額（簡易）
+
+  let pattern="-", ltv="-", rate="-", term="-", banks=[];
+
+  if(income>=3000 && assets>=10000){
+    pattern="①"; ltv="物件価格の50〜80%"; rate="1%前後"; term="対応年数以内";
+    banks=["メガバンク（みずほ／三菱UFJ／三井住友／りそな）","地方銀行","信用金庫・信用組合"];
+  }
+  else if(income>=1500 && assets>=3000){
+    pattern="②"; ltv="物件価格の50〜80%"; rate="1%前後"; term="対応年数以内";
+    banks=["地方銀行","信用金庫・信用組合"];
+  }
+  else if(income>=1000 && assets>=2000){
+    pattern="③"; ltv="物件価格の70〜90%"; rate="1.5〜2%"; term="対応年数＋5年";
+    banks=["信用金庫・信用組合","アパートローン（オリックス／スルガ／静岡銀行／滋賀銀行）"];
+  }
+  else if(income>=700){
+    pattern="④"; ltv="物件価格の80%"; rate="2〜2.5%"; term="20年";
+    banks=["アパートローン（オリックス／スルガ／静岡銀行／滋賀銀行）"];
+  }
+  else {
+    pattern="⑤"; ltv="物件価格の80%"; rate="3〜4%"; term="30年";
+    banks=["ノンバンク（セゾン等）","滋賀銀行","香川銀行"];
+  }
+
+  document.getElementById("pattern").textContent=pattern;
+  document.getElementById("ltv").textContent=ltv;
+  document.getElementById("rate").textContent=rate;
+  document.getElementById("term").textContent=term;
+  document.getElementById("assets").textContent=assets.toLocaleString()+" 万円";
+
+  const ul = document.getElementById("banks");
+  ul.innerHTML = "";
+  banks.forEach(name => {
+    const li = document.createElement("li");
+    li.textContent = name;
+    ul.appendChild(li);
+  });
+
+  document.getElementById("result").style.display="block";
+}
+</script>
+</body>
+</html>
